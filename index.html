@@ -569,6 +569,25 @@
             bottom: 12px;
             right: max(12px, calc((100vw - 430px) / 2 + 12px));
         }
+
+        /* =========================================================
+           THƯ VIỆN HÌNH ẢNH DỰ ÁN & LIGHTBOX XEM ẢNH TOÀN MÀN HÌNH
+        ========================================================== */
+        .detail-thumb-btn {
+            transition: border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+        }
+        .detail-thumb-btn.is-active {
+            border-color: #00e5ff !important;
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+            opacity: 1 !important;
+        }
+        .detail-thumb-btn:not(.is-active) {
+            opacity: 0.62;
+        }
+        .detail-thumb-btn:not(.is-active):hover {
+            opacity: 0.95;
+            border-color: rgba(0, 229, 255, 0.5);
+        }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-nmq-cyan/30 selection:text-white relative min-h-screen">
@@ -1159,7 +1178,7 @@
          MODAL CHI TIẾT DỰ ÁN (CHẾ ĐỘ CÔNG KHAI CHỈ XEM)
     ========================================================== -->
     <div id="detailModal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-        <div class="glass-panel w-full max-w-2xl rounded-3xl overflow-hidden border border-nmq-cyan/40 shadow-dual-glow max-h-[90vh] flex flex-col">
+        <div class="glass-panel w-full max-w-3xl rounded-3xl overflow-hidden border border-nmq-cyan/40 shadow-dual-glow max-h-[92vh] flex flex-col">
             <div class="flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-slate-800 bg-nmq-bg0/80">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <div id="detailIcon" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"></div>
@@ -1180,6 +1199,57 @@
             </div>
 
             <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+                <!-- Thư viện Hình ảnh Ứng dụng & Mô tả -->
+                <div id="detailImagesWrapper" class="hidden space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs font-mono uppercase tracking-wider text-nmq-cyan font-bold flex items-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>Hình ảnh ứng dụng</span>
+                        </h4>
+                        <span id="detailImageCounter" class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-nmq-cyan/12 border border-nmq-cyan/35 text-nmq-cyan">1 / 1</span>
+                    </div>
+
+                    <!-- Khung xem ảnh chính -->
+                    <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-nmq-bg0/95">
+                        <div class="relative bg-[#030711] flex items-center justify-center min-h-[200px] max-h-[380px] overflow-hidden group">
+                            <img id="detailMainImage" src="" alt="Hình ảnh ứng dụng" onclick="openImageLightbox()"
+                                class="w-full max-h-[380px] object-contain cursor-zoom-in transition-transform duration-300">
+
+                            <!-- Nút phóng to toàn màn hình -->
+                            <button type="button" onclick="openImageLightbox()" title="Phóng to hình ảnh"
+                                class="absolute top-3 right-3 p-2 rounded-xl bg-nmq-bg0/80 hover:bg-nmq-bg0 border border-slate-600/80 hover:border-nmq-cyan/70 text-slate-200 hover:text-nmq-cyan backdrop-blur-md transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                                </svg>
+                            </button>
+
+                            <!-- Nút chuyển ảnh Trước / Sau -->
+                            <button type="button" id="detailImgPrevBtn" onclick="stepDetailImage(-1)" aria-label="Ảnh trước"
+                                class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-nmq-bg0/80 hover:bg-nmq-bg0 border border-slate-600/80 hover:border-nmq-cyan/70 text-white hover:text-nmq-cyan backdrop-blur-md transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                                </svg>
+                            </button>
+                            <button type="button" id="detailImgNextBtn" onclick="stepDetailImage(1)" aria-label="Ảnh tiếp theo"
+                                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-nmq-bg0/80 hover:bg-nmq-bg0 border border-slate-600/80 hover:border-nmq-cyan/70 text-white hover:text-nmq-cyan backdrop-blur-md transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Mô tả cho hình ảnh hiện tại -->
+                        <div id="detailImageCaptionBox" class="hidden px-4 py-3 border-t border-slate-800/90 bg-nmq-bg1/80">
+                            <p id="detailImageCaption" class="prose-justify text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- Thanh ảnh thu nhỏ (Thumbnail) khi có từ 2 ảnh trở lên -->
+                    <div id="detailImagesThumbs" class="hidden flex items-center gap-2 overflow-x-auto pb-1"></div>
+                </div>
+
                 <div>
                     <h4 class="text-xs font-mono uppercase tracking-wider text-nmq-cyan font-bold mb-2">Mô tả chi tiết</h4>
                     <p id="detailDescription" class="prose-justify text-sm sm:text-base text-slate-300 leading-relaxed"></p>
@@ -1208,6 +1278,43 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
                 </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         LIGHTBOX PHÓNG TO HÌNH ẢNH ỨNG DỤNG
+    ========================================================== -->
+    <div id="imageLightboxModal" class="fixed inset-0 z-[85] hidden items-center justify-center p-4 sm:p-6 bg-black/90 backdrop-blur-md">
+        <button type="button" onclick="closeImageLightbox()" aria-label="Đóng xem ảnh"
+            class="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-nmq-bg2/90 hover:bg-nmq-bg3 border border-slate-600 hover:border-nmq-cyan text-white hover:text-nmq-cyan transition-all cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+
+        <button type="button" id="lightboxPrevBtn" onclick="stepLightboxImage(-1)" aria-label="Ảnh trước"
+            class="hidden absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-nmq-bg2/90 hover:bg-nmq-bg3 border border-slate-600 hover:border-nmq-cyan text-white hover:text-nmq-cyan transition-all cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+
+        <button type="button" id="lightboxNextBtn" onclick="stepLightboxImage(1)" aria-label="Ảnh tiếp theo"
+            class="hidden absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 p-3 rounded-full bg-nmq-bg2/90 hover:bg-nmq-bg3 border border-slate-600 hover:border-nmq-cyan text-white hover:text-nmq-cyan transition-all cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+
+        <div class="max-w-5xl w-full flex flex-col items-center gap-3.5" onclick="event.stopPropagation()">
+            <div class="relative w-full flex items-center justify-center">
+                <img id="lightboxMainImage" src="" alt="Xem phóng to hình ảnh ứng dụng"
+                    class="max-h-[76vh] max-w-full rounded-2xl border border-nmq-cyan/35 shadow-dual-glow object-contain bg-[#030711]">
+            </div>
+            <div class="glass-panel rounded-2xl px-4 py-3 max-w-3xl w-full border border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p id="lightboxCaption" class="text-xs sm:text-sm text-slate-200 leading-relaxed flex-1"></p>
+                <span id="lightboxCounter" class="text-[11px] font-mono font-bold text-nmq-cyan shrink-0">1 / 1</span>
             </div>
         </div>
     </div>
@@ -1464,6 +1571,45 @@
                                     <label class="block text-xs font-medium text-slate-300 mb-1">Tính năng nổi bật (mỗi dòng 1 ý)</label>
                                     <textarea id="inputFeatures" rows="3" placeholder="Đồng bộ thời gian thực&#10;Xuất báo cáo Excel chuẩn hóa&#10;Tương thích mượt trên điện thoại"
                                         class="w-full px-3.5 py-2.5 rounded-xl bg-nmq-bg1 border border-slate-700 text-sm text-white focus:outline-none focus:border-nmq-cyan"></textarea>
+                                </div>
+
+                                <!-- Quản lý Hình ảnh Ứng dụng & Mô tả -->
+                                <div class="rounded-2xl bg-nmq-bg1/80 border border-slate-700/80 p-3.5 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="text-xs font-bold text-nmq-cyan flex items-center gap-1.5">
+                                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                            <span>Hình ảnh ứng dụng &amp; Mô tả</span>
+                                        </label>
+                                        <span id="adminDraftImageCount" class="text-[11px] font-mono text-nmq-amber font-semibold">0 ảnh</span>
+                                    </div>
+
+                                    <!-- Tải nhiều ảnh từ máy tính -->
+                                    <label class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-nmq-cyan/50 bg-nmq-cyan/10 hover:bg-nmq-cyan/20 text-nmq-cyan text-xs font-semibold transition-all cursor-pointer">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                        </svg>
+                                        <span>Chọn ảnh từ máy tính (hỗ trợ nhiều ảnh)</span>
+                                        <input type="file" id="projectImagesFileInput" accept="image/*" multiple class="hidden">
+                                    </label>
+
+                                    <!-- Hoặc thêm bằng link ảnh -->
+                                    <div class="space-y-2 pt-1 border-t border-slate-800">
+                                        <div class="flex gap-2">
+                                            <input type="url" id="inputNewImageUrl" placeholder="Hoặc dán link ảnh (https://...)"
+                                                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-nmq-bg0 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-nmq-cyan">
+                                            <button type="button" onclick="addProjectImageFromUrl()"
+                                                class="px-3 py-2 rounded-xl bg-nmq-orange/20 hover:bg-nmq-orange/30 border border-nmq-orange/50 text-nmq-amber text-xs font-bold transition-all cursor-pointer shrink-0">
+                                                + Thêm link
+                                            </button>
+                                        </div>
+                                        <input type="text" id="inputNewImageCaption" placeholder="Mô tả cho ảnh (tùy chọn, có thể sửa bên dưới sau khi thêm)..."
+                                            class="w-full px-3 py-2 rounded-xl bg-nmq-bg0 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-nmq-cyan">
+                                    </div>
+
+                                    <!-- Danh sách hình ảnh đã thêm cho dự án -->
+                                    <div id="adminProjectImagesList" class="space-y-2.5 max-h-[280px] overflow-y-auto pr-0.5"></div>
                                 </div>
 
                                 <button type="submit" id="submitProjectBtn"
@@ -2089,6 +2235,11 @@
         let activeCategory = 'Tất cả';
         let searchQuery = '';
         let currentDetailId = null;
+        let currentDetailImages = [];
+        let currentDetailImageIndex = 0;
+        let lightboxImages = [];
+        let lightboxIndex = 0;
+        let draftProjectImages = [];
         let pendingConfirmCallback = null;
         let currentViewMode = 'desktop';
         let visitStats = { total: 0, todayDate: '', today: 0 };
@@ -2547,7 +2698,9 @@
                 const rawProjects = localStorage.getItem(STORAGE_PROJECTS_KEY);
                 if (rawProjects) {
                     const parsed = JSON.parse(rawProjects);
-                    if (Array.isArray(parsed) && parsed.length > 0) projects = parsed;
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        projects = parsed.map(p => ({ ...p, images: normalizeProjectImages(p.images) }));
+                    }
                 }
             } catch (e) { console.warn('Không thể đọc danh sách dự án local:', e); }
 
@@ -2597,7 +2750,7 @@
                     localStorage.removeItem(STORAGE_LOGO_KEY);
                 }
             } catch (err) {
-                showToast('Bộ nhớ cục bộ trình duyệt gần đầy, không thể lưu thêm.', 'error');
+                showToast('Bộ nhớ cục bộ trình duyệt gần đầy (ảnh tải lên quá nhiều). Hãy xóa bớt ảnh hoặc dùng link ảnh ngoài.', 'error');
             }
         }
 
@@ -2810,7 +2963,12 @@
             if (!data || typeof data !== 'object') return;
             isApplyingRemoteUpdate = true;
             try {
-                if (Array.isArray(data.projects) && data.projects.length > 0) projects = data.projects;
+                if (data.projects) {
+                    const remoteList = Array.isArray(data.projects) ? data.projects : Object.values(data.projects);
+                    if (remoteList.length > 0) {
+                        projects = remoteList.filter(Boolean).map(p => ({ ...p, images: normalizeProjectImages(p.images) }));
+                    }
+                }
                 if (typeof data.logo === 'string') customLogoData = data.logo.trim() ? data.logo : null;
                 if (data.contact && typeof data.contact === 'object') {
                     contactInfo = { ...DEFAULT_CONTACT, ...data.contact };
@@ -3323,6 +3481,7 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                             <button type="button" onclick="openDetailModal('${proj.id}')"
                                 class="inline-flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-nmq-bg1/90 border border-slate-700/80 hover:border-nmq-orange/60 hover:text-nmq-amber transition-all cursor-pointer">
                                 <span>Chi tiết</span>
+                                ${normalizeProjectImages(proj.images).length > 0 ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-nmq-cyan/15 text-nmq-cyan font-mono text-[10px]" title="${normalizeProjectImages(proj.images).length} hình ảnh minh họa">${normalizeProjectImages(proj.images).length} ảnh</span>` : ''}
                             </button>
                         </div>
                     </article>
@@ -3361,12 +3520,151 @@ const FIREBASE_ROOT_PATH = "${path}";`;
         }
 
         /* =========================================================
-           8. MODAL CHI TIẾT DỰ ÁN (CHỈ XEM DÀNH CHO KHÁCH CÔNG KHAI)
+           8. MODAL CHI TIẾT DỰ ÁN & THƯ VIỆN HÌNH ẢNH ỨNG DỤNG
         ========================================================== */
+        function normalizeProjectImages(rawImages) {
+            if (!rawImages) return [];
+            const arr = Array.isArray(rawImages) ? rawImages : (typeof rawImages === 'object' ? Object.values(rawImages) : []);
+            return arr
+                .map(item => {
+                    if (typeof item === 'string') {
+                        const s = item.trim();
+                        return s ? { src: s, caption: '' } : null;
+                    }
+                    if (item && typeof item === 'object' && typeof item.src === 'string' && item.src.trim()) {
+                        return {
+                            src: item.src.trim(),
+                            caption: String(item.caption || '').trim()
+                        };
+                    }
+                    return null;
+                })
+                .filter(Boolean);
+        }
+
+        function renderDetailGallery() {
+            const wrapper = document.getElementById('detailImagesWrapper');
+            const mainImg = document.getElementById('detailMainImage');
+            const counterEl = document.getElementById('detailImageCounter');
+            const captionBox = document.getElementById('detailImageCaptionBox');
+            const captionEl = document.getElementById('detailImageCaption');
+            const prevBtn = document.getElementById('detailImgPrevBtn');
+            const nextBtn = document.getElementById('detailImgNextBtn');
+            const thumbsEl = document.getElementById('detailImagesThumbs');
+
+            if (!wrapper) return;
+
+            if (!currentDetailImages || currentDetailImages.length === 0) {
+                wrapper.classList.add('hidden');
+                if (mainImg) mainImg.src = '';
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            const total = currentDetailImages.length;
+            currentDetailImageIndex = ((currentDetailImageIndex % total) + total) % total;
+            const current = currentDetailImages[currentDetailImageIndex];
+
+            if (mainImg) {
+                mainImg.src = current.src;
+                mainImg.alt = current.caption || 'Hình ảnh ứng dụng';
+            }
+            if (counterEl) {
+                counterEl.textContent = `${currentDetailImageIndex + 1} / ${total}`;
+            }
+
+            if (current.caption) {
+                captionBox.classList.remove('hidden');
+                captionEl.textContent = current.caption;
+            } else {
+                captionBox.classList.add('hidden');
+                captionEl.textContent = '';
+            }
+
+            const hasMultiple = total > 1;
+            prevBtn.classList.toggle('hidden', !hasMultiple);
+            nextBtn.classList.toggle('hidden', !hasMultiple);
+
+            if (hasMultiple) {
+                thumbsEl.classList.remove('hidden');
+                thumbsEl.innerHTML = currentDetailImages.map((img, idx) => `
+                    <button type="button" onclick="selectDetailImage(${idx})"
+                        title="${escapeHTML(img.caption || ('Hình ' + (idx + 1)))}"
+                        class="detail-thumb-btn relative w-20 h-14 rounded-xl overflow-hidden border-2 border-slate-700/80 bg-nmq-bg0 shrink-0 cursor-pointer ${idx === currentDetailImageIndex ? 'is-active' : ''}">
+                        <img src="${escapeHTML(img.src)}" alt="${escapeHTML(img.caption || ('Hình ' + (idx + 1)))}" class="w-full h-full object-cover">
+                    </button>
+                `).join('');
+            } else {
+                thumbsEl.classList.add('hidden');
+                thumbsEl.innerHTML = '';
+            }
+        }
+
+        function selectDetailImage(idx) {
+            currentDetailImageIndex = idx;
+            renderDetailGallery();
+        }
+
+        function stepDetailImage(delta) {
+            if (!currentDetailImages.length) return;
+            currentDetailImageIndex = (currentDetailImageIndex + delta + currentDetailImages.length) % currentDetailImages.length;
+            renderDetailGallery();
+        }
+
+        function openImageLightbox(imagesOverride, startIdx) {
+            if (Array.isArray(imagesOverride) && imagesOverride.length > 0) {
+                lightboxImages = imagesOverride;
+                lightboxIndex = Number(startIdx) || 0;
+            } else {
+                if (!currentDetailImages.length) return;
+                lightboxImages = currentDetailImages;
+                lightboxIndex = currentDetailImageIndex;
+            }
+            renderLightbox();
+            const lb = document.getElementById('imageLightboxModal');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function renderLightbox() {
+            if (!lightboxImages.length) return;
+            const total = lightboxImages.length;
+            lightboxIndex = ((lightboxIndex % total) + total) % total;
+            const item = lightboxImages[lightboxIndex];
+
+            document.getElementById('lightboxMainImage').src = item.src;
+            document.getElementById('lightboxMainImage').alt = item.caption || 'Hình ảnh ứng dụng';
+            document.getElementById('lightboxCaption').textContent = item.caption || 'Hình ảnh minh họa ứng dụng';
+            document.getElementById('lightboxCounter').textContent = `${lightboxIndex + 1} / ${total}`;
+
+            const multi = total > 1;
+            document.getElementById('lightboxPrevBtn').classList.toggle('hidden', !multi);
+            document.getElementById('lightboxNextBtn').classList.toggle('hidden', !multi);
+        }
+
+        function stepLightboxImage(delta) {
+            if (!lightboxImages.length) return;
+            lightboxIndex = (lightboxIndex + delta + lightboxImages.length) % lightboxImages.length;
+            renderLightbox();
+            if (lightboxImages === currentDetailImages) {
+                currentDetailImageIndex = lightboxIndex;
+                renderDetailGallery();
+            }
+        }
+
+        function closeImageLightbox() {
+            const lb = document.getElementById('imageLightboxModal');
+            if (!lb) return;
+            lb.classList.add('hidden');
+            lb.classList.remove('flex');
+        }
+
         function openDetailModal(id) {
             const proj = projects.find(p => p.id === id);
             if (!proj) return;
             currentDetailId = id;
+            currentDetailImages = normalizeProjectImages(proj.images);
+            currentDetailImageIndex = 0;
 
             const catStyle = getCategoryStyle(proj.category);
             const statusStyle = getStatusStyle(proj.status);
@@ -3385,6 +3683,8 @@ const FIREBASE_ROOT_PATH = "${path}";`;
 
             document.getElementById('detailTitle').textContent = proj.title;
             document.getElementById('detailDescription').textContent = proj.description;
+
+            renderDetailGallery();
 
             const featuresWrap = document.getElementById('detailFeaturesWrapper');
             const featuresList = document.getElementById('detailFeatures');
@@ -3427,11 +3727,14 @@ const FIREBASE_ROOT_PATH = "${path}";`;
         }
 
         function closeDetailModal() {
+            closeImageLightbox();
             const modal = document.getElementById('detailModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             document.body.style.overflow = '';
             currentDetailId = null;
+            currentDetailImages = [];
+            currentDetailImageIndex = 0;
         }
 
         /* =========================================================
@@ -3589,6 +3892,7 @@ const FIREBASE_ROOT_PATH = "${path}";`;
         function prepareAdminDashboard(tab = 'projects') {
             switchAdminTab(tab);
             renderAdminProjectList();
+            renderAdminDraftImages();
             fillContactForm();
 
             const savedFb = getSavedFirebaseSettings();
@@ -3646,6 +3950,7 @@ const FIREBASE_ROOT_PATH = "${path}";`;
 
             listEl.innerHTML = projects.map(proj => {
                 const hasLink = proj.url && proj.url.trim() !== '';
+                const imgCount = normalizeProjectImages(proj.images).length;
                 return `
                     <div class="rounded-2xl bg-nmq-bg0/85 border border-slate-800 hover:border-slate-700 p-3.5 flex items-center justify-between gap-3 transition-colors">
                         <div class="flex items-center gap-3 min-w-0">
@@ -3658,6 +3963,7 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                                     <span>${escapeHTML(proj.category)}</span>
                                     <span>•</span>
                                     <span class="${hasLink ? 'text-nmq-cyan' : 'text-slate-500'}">${hasLink ? 'Đã gắn link' : 'Chưa gắn link'}</span>
+                                    ${imgCount > 0 ? `<span>•</span><span class="text-nmq-amber font-mono">${imgCount} ảnh</span>` : ''}
                                 </div>
                             </div>
                         </div>
@@ -3676,6 +3982,151 @@ const FIREBASE_ROOT_PATH = "${path}";`;
             }).join('');
         }
 
+        function renderAdminDraftImages() {
+            const listEl = document.getElementById('adminProjectImagesList');
+            const countEl = document.getElementById('adminDraftImageCount');
+            if (countEl) countEl.textContent = `${draftProjectImages.length} ảnh`;
+            if (!listEl) return;
+
+            if (draftProjectImages.length === 0) {
+                listEl.innerHTML = `<div class="rounded-xl bg-nmq-bg0/60 border border-slate-800 px-3 py-3 text-center text-[11px] text-slate-500">Chưa có hình ảnh nào. Hãy chọn ảnh từ máy hoặc dán link ảnh ở trên.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = draftProjectImages.map((img, idx) => `
+                <div class="rounded-xl bg-nmq-bg0/90 border border-slate-700/80 p-2.5 flex items-start gap-2.5">
+                    <button type="button" onclick="openImageLightbox(draftProjectImages, ${idx})" title="Nhấn để xem lớn"
+                        class="w-16 h-16 rounded-lg overflow-hidden border border-slate-700 hover:border-nmq-cyan bg-[#030711] shrink-0 cursor-zoom-in">
+                        <img src="${escapeHTML(img.src)}" alt="Ảnh ${idx + 1}" class="w-full h-full object-cover">
+                    </button>
+
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-mono font-bold text-nmq-cyan">Ảnh #${idx + 1}</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="moveDraftProjectImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Đưa lên trên"
+                                    class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">↑</button>
+                                <button type="button" onclick="moveDraftProjectImage(${idx}, 1)" ${idx === draftProjectImages.length - 1 ? 'disabled' : ''} title="Đưa xuống dưới"
+                                    class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">↓</button>
+                                <button type="button" onclick="removeDraftProjectImage(${idx})" title="Xóa ảnh này"
+                                    class="px-1.5 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-[11px] font-bold cursor-pointer">✕</button>
+                            </div>
+                        </div>
+                        <textarea rows="2" oninput="updateDraftImageCaption(${idx}, this.value)"
+                            placeholder="Viết mô tả cho hình ảnh này (VD: Giao diện bảng điểm chính sân 1)..."
+                            class="w-full px-2.5 py-1.5 rounded-lg bg-nmq-bg1 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-nmq-cyan resize-none">${escapeHTML(img.caption || '')}</textarea>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateDraftImageCaption(idx, val) {
+            if (draftProjectImages[idx]) {
+                draftProjectImages[idx].caption = String(val || '');
+            }
+        }
+
+        function moveDraftProjectImage(idx, delta) {
+            const target = idx + delta;
+            if (target < 0 || target >= draftProjectImages.length) return;
+            const tmp = draftProjectImages[idx];
+            draftProjectImages[idx] = draftProjectImages[target];
+            draftProjectImages[target] = tmp;
+            renderAdminDraftImages();
+        }
+
+        function removeDraftProjectImage(idx) {
+            draftProjectImages.splice(idx, 1);
+            renderAdminDraftImages();
+        }
+
+        function addProjectImageFromUrl() {
+            const urlInput = document.getElementById('inputNewImageUrl');
+            const capInput = document.getElementById('inputNewImageCaption');
+            let url = (urlInput.value || '').trim();
+            const caption = (capInput.value || '').trim();
+            if (!url) {
+                showToast('Hãy dán đường dẫn hình ảnh trước khi bấm Thêm link.', 'info');
+                return;
+            }
+            if (!/^https?:\/\//i.test(url) && !/^data:image\//i.test(url)) {
+                url = 'https://' + url;
+            }
+            draftProjectImages.push({ src: url, caption });
+            urlInput.value = '';
+            capInput.value = '';
+            renderAdminDraftImages();
+            showToast('Đã thêm hình ảnh vào dự án! Nhớ bấm Lưu/Cập nhật dự án.', 'success');
+        }
+
+        function compressProjectImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Không đọc được tệp ảnh.'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Tệp hình ảnh bị lỗi hoặc không được hỗ trợ.'));
+                    img.onload = () => {
+                        try {
+                            const maxSide = 1200;
+                            let w = img.width, h = img.height;
+                            if (w > maxSide || h > maxSide) {
+                                const ratio = Math.min(maxSide / w, maxSide / h);
+                                w = Math.round(w * ratio);
+                                h = Math.round(h * ratio);
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+
+                            let dataUrl = canvas.toDataURL('image/webp', 0.80);
+                            if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+                                dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                            }
+                            resolve(dataUrl);
+                        } catch (err) {
+                            reject(err);
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleProjectImagesUpload(event) {
+            const files = Array.from((event.target && event.target.files) || []);
+            if (!files.length) return;
+            const capInput = document.getElementById('inputNewImageCaption');
+            const defaultCap = capInput ? capInput.value.trim() : '';
+
+            let added = 0;
+            for (const file of files) {
+                if (!file.type.startsWith('image/')) continue;
+                try {
+                    const compressed = await compressProjectImageFile(file);
+                    draftProjectImages.push({
+                        src: compressed,
+                        caption: files.length === 1 ? defaultCap : ''
+                    });
+                    added++;
+                } catch (err) {
+                    console.warn('Lỗi nén ảnh:', err);
+                }
+            }
+            event.target.value = '';
+            if (files.length === 1 && capInput && added > 0) capInput.value = '';
+
+            if (added > 0) {
+                renderAdminDraftImages();
+                showToast(`Đã tải lên ${added} hình ảnh (đã tự động tối ưu dung lượng). Hãy viết mô tả và bấm lưu dự án!`, 'success');
+            } else {
+                showToast('Không có tệp hình ảnh hợp lệ nào được chọn.', 'error');
+            }
+        }
+
         function startEditProject(id) {
             const proj = projects.find(p => p.id === id);
             if (!proj) return;
@@ -3689,6 +4140,9 @@ const FIREBASE_ROOT_PATH = "${path}";`;
             document.getElementById('inputTags').value = (proj.tags || []).join(', ');
             document.getElementById('inputFeatures').value = (proj.features || []).join('\n');
 
+            draftProjectImages = normalizeProjectImages(proj.images).map(img => ({ ...img }));
+            renderAdminDraftImages();
+
             document.getElementById('formHeading').textContent = 'Chỉnh sửa dự án';
             document.getElementById('submitProjectBtn').textContent = 'Cập nhật dự án';
             document.getElementById('cancelEditBtn').classList.remove('hidden');
@@ -3698,6 +4152,8 @@ const FIREBASE_ROOT_PATH = "${path}";`;
         function resetProjectForm() {
             document.getElementById('projectForm').reset();
             document.getElementById('editProjectId').value = '';
+            draftProjectImages = [];
+            renderAdminDraftImages();
             document.getElementById('formHeading').textContent = 'Đăng dự án mới';
             document.getElementById('submitProjectBtn').textContent = 'Đăng dự án lên Trang Công Khai';
             document.getElementById('cancelEditBtn').classList.add('hidden');
@@ -3813,7 +4269,8 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                         url: String(item.url || ''),
                         description: String(item.description || ''),
                         tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
-                        features: Array.isArray(item.features) ? item.features.map(String) : []
+                        features: Array.isArray(item.features) ? item.features.map(String) : [],
+                        images: normalizeProjectImages(item.images)
                     }));
                     if (parsed.contact && typeof parsed.contact === 'object') {
                         contactInfo = { ...DEFAULT_CONTACT, ...parsed.contact };
@@ -4244,16 +4701,18 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                     return;
                 }
 
+                const images = normalizeProjectImages(draftProjectImages);
+
                 if (editId) {
                     const idx = projects.findIndex(p => p.id === editId);
                     if (idx !== -1) {
-                        projects[idx] = { ...projects[idx], title, category, status, icon, url, description, tags, features };
+                        projects[idx] = { ...projects[idx], title, category, status, icon, url, description, tags, features, images };
                         showToast(`Đã cập nhật dự án "${title}"!`, 'success');
                     }
                 } else {
                     projects.unshift({
                         id: 'nmq-' + Date.now(),
-                        title, category, status, icon, url, description, tags, features
+                        title, category, status, icon, url, description, tags, features, images
                     });
                     showToast(`Đã thêm dự án mới "${title}" vào Trạm!`, 'success');
                 }
@@ -4279,8 +4738,9 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                 showToast('Đã cập nhật thông tin Cột Liên Hệ thành công!', 'success');
             });
 
-            // Upload Logo & Import JSON
+            // Upload Logo, Hình ảnh Dự án & Import JSON
             document.getElementById('logoFileInput').addEventListener('change', handleLogoUpload);
+            document.getElementById('projectImagesFileInput').addEventListener('change', handleProjectImagesUpload);
             document.getElementById('importJsonInput').addEventListener('change', handleImportJSON);
 
             // Confirm Modal
@@ -4289,20 +4749,36 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                 closeConfirmModal();
             });
 
-            // Đóng Modal khi bấm ra ngoài hoặc nhấn phím ESC
-            ['detailModal', 'confirmModal'].forEach(modalId => {
+            // Đóng Modal khi bấm ra ngoài hoặc nhấn phím ESC / mũi tên chuyển ảnh
+            ['detailModal', 'confirmModal', 'imageLightboxModal'].forEach(modalId => {
                 document.getElementById(modalId).addEventListener('click', (e) => {
                     if (e.target.id === modalId) {
-                        if (modalId === 'detailModal') closeDetailModal();
+                        if (modalId === 'imageLightboxModal') closeImageLightbox();
+                        else if (modalId === 'detailModal') closeDetailModal();
                         else closeConfirmModal();
                     }
                 });
             });
 
             document.addEventListener('keydown', (e) => {
+                const lb = document.getElementById('imageLightboxModal');
+                const detail = document.getElementById('detailModal');
+                const lbOpen = lb && !lb.classList.contains('hidden');
+                const detailOpen = detail && !detail.classList.contains('hidden');
+
                 if (e.key === 'Escape') {
-                    closeConfirmModal();
-                    closeDetailModal();
+                    if (lbOpen) {
+                        closeImageLightbox();
+                    } else {
+                        closeConfirmModal();
+                        closeDetailModal();
+                    }
+                } else if (e.key === 'ArrowLeft') {
+                    if (lbOpen) stepLightboxImage(-1);
+                    else if (detailOpen && currentDetailImages.length > 1) stepDetailImage(-1);
+                } else if (e.key === 'ArrowRight') {
+                    if (lbOpen) stepLightboxImage(1);
+                    else if (detailOpen && currentDetailImages.length > 1) stepDetailImage(1);
                 }
             });
         });
