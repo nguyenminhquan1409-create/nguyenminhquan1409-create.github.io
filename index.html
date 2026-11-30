@@ -72,6 +72,23 @@
             text-justify: inter-word;
         }
 
+        /* Dòng mô tả Kho Dự Án luôn nằm gọn trên 1 hàng ở giao diện máy tính */
+        .project-subtitle-oneline {
+            font-size: clamp(10.5px, 0.92vw, 15px);
+            line-height: 1.5;
+            white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (max-width: 767px) {
+            body:not(.view-desktop) .project-subtitle-oneline {
+                white-space: normal;
+                font-size: 0.875rem;
+            }
+        }
+
         /* =========================================================
            LƯỚI LỤC GIÁC CHÌM (HEXAGONAL HONEYCOMB GRID)
         ========================================================== */
@@ -414,6 +431,144 @@
         ::-webkit-scrollbar-thumb:hover {
             background: linear-gradient(180deg, #38f0ff, #ff9e00);
         }
+
+        /* =========================================================
+           CHẾ ĐỘ CHUYỂN ĐỔI GIAO DIỆN MÁY TÍNH / ĐIỆN THOẠI
+        ========================================================== */
+        body.view-mobile #publicSiteView {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            border-left: 1px solid rgba(0, 229, 255, 0.22);
+            border-right: 1px solid rgba(0, 229, 255, 0.22);
+            box-shadow: 0 0 48px rgba(0, 229, 255, 0.14);
+            background: rgba(4, 10, 20, 0.42);
+        }
+
+        @media (max-width: 460px) {
+            body.view-mobile #publicSiteView {
+                border-left: none;
+                border-right: none;
+                box-shadow: none;
+            }
+        }
+
+        body.view-mobile #mainHeader {
+            max-width: 430px;
+            margin: 0 auto;
+        }
+
+        body.view-mobile #mainHeader nav {
+            display: none !important;
+        }
+
+        body.view-mobile #mobileMenuToggle {
+            display: inline-flex !important;
+        }
+
+        body.view-mobile #mobileMenu:not(.hidden) {
+            display: block !important;
+        }
+
+        body.view-mobile #viewModeLabel {
+            display: none !important;
+        }
+
+        body.view-mobile #headerContactTextFull {
+            display: none !important;
+        }
+
+        body.view-mobile #headerContactTextShort {
+            display: inline !important;
+        }
+
+        body.view-mobile #trang-chu > .grid {
+            grid-template-columns: 1fr !important;
+            gap: 2rem !important;
+        }
+
+        body.view-mobile #trang-chu > .grid > div {
+            grid-column: span 1 / span 1 !important;
+            text-align: center !important;
+        }
+
+        body.view-mobile #trang-chu h1 {
+            font-size: 2.1rem !important;
+        }
+
+        body.view-mobile .main-workspace-grid,
+        body.view-mobile .projects-auto-grid,
+        body.view-mobile .ecosystem-grid {
+            grid-template-columns: minmax(0, 1fr) !important;
+        }
+
+        body.view-mobile .sticky-contact-aside {
+            position: static !important;
+            align-self: auto !important;
+        }
+
+        body.view-mobile .hanging-contact-card {
+            transform: none !important;
+        }
+
+        body.view-mobile .project-subtitle-oneline {
+            white-space: normal !important;
+            font-size: 0.875rem !important;
+        }
+
+        body.view-mobile footer > div:last-child {
+            flex-direction: column !important;
+            text-align: center !important;
+        }
+
+        /* =========================================================
+           BỘ ĐẾM LƯỢT TRUY CẬP GÓC PHẢI BÊN DƯỚI
+        ========================================================== */
+        #visitorCounterBadge {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 55;
+            background: rgba(7, 17, 32, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(0, 229, 255, 0.32);
+            box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.82), 0 0 18px -6px rgba(0, 229, 255, 0.28);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        #visitorCounterBadge:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 229, 255, 0.65);
+            box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.85), 0 0 22px -4px rgba(0, 229, 255, 0.38), 0 0 18px -6px rgba(255, 107, 0, 0.25);
+        }
+
+        #visitorCounterBadge .visitor-detail-popover {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            right: 0;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: rgba(7, 17, 32, 0.96);
+            border: 1px solid rgba(0, 229, 255, 0.40);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(4px);
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        #visitorCounterBadge:hover .visitor-detail-popover,
+        #visitorCounterBadge.is-open .visitor-detail-popover {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        body.view-mobile #visitorCounterBadge {
+            bottom: 12px;
+            right: max(12px, calc((100vw - 430px) / 2 + 12px));
+        }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-nmq-cyan/30 selection:text-white relative min-h-screen">
@@ -509,15 +664,23 @@
                     </button>
                 </nav>
 
-                <!-- Phải: Nút hành động công khai (Liên hệ) + Menu Mobile -->
-                <div class="flex items-center gap-2.5 shrink-0">
+                <!-- Phải: Nút chuyển giao diện + Nút Liên hệ + Menu Mobile -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Nút chuyển đổi giao diện Máy tính / Điện thoại -->
+                    <button type="button" id="viewModeToggleBtn" onclick="toggleViewMode()"
+                        title="Chuyển đổi giữa giao diện Máy tính và Điện thoại"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-nmq-cyan/40 bg-nmq-bg2/90 hover:border-nmq-cyan hover:bg-nmq-cyan/15 text-slate-200 hover:text-nmq-cyan text-xs font-semibold transition-all cursor-pointer shrink-0">
+                        <span id="viewModeIcon" class="w-4 h-4 flex items-center justify-center text-nmq-cyan shrink-0"></span>
+                        <span id="viewModeLabel" class="hidden sm:inline whitespace-nowrap">Điện thoại</span>
+                    </button>
+
                     <button type="button" onclick="focusContactSidebar()"
-                        class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold text-nmq-bg0 btn-gradient-nmq hover:brightness-110 active:scale-95 transition-all shadow-dual-glow cursor-pointer">
+                        class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold text-nmq-bg0 btn-gradient-nmq hover:brightness-110 active:scale-95 transition-all shadow-dual-glow cursor-pointer">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                         </svg>
-                        <span class="hidden sm:inline">Liên hệ ngay</span>
-                        <span class="sm:hidden">Liên hệ</span>
+                        <span id="headerContactTextFull" class="hidden sm:inline">Liên hệ ngay</span>
+                        <span id="headerContactTextShort" class="sm:hidden">Liên hệ</span>
                     </button>
 
                     <!-- Nút Menu Mobile -->
@@ -532,10 +695,14 @@
 
             <!-- Menu thả xuống trên Mobile -->
             <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800/80 bg-nmq-bg0/95 backdrop-blur-xl px-4 py-3 space-y-1">
-                <button type="button" onclick="scrollToTop(); closeMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-nmq-bg2 hover:text-nmq-cyan">Trang chủ</button>
+                <button type="button" onclick="scrollToTop(); closeMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-nmq-bg2 hover:text-nmq-cyan cursor-pointer">Trang chủ</button>
                 <a href="#du-an" onclick="closeMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-nmq-bg2 hover:text-nmq-cyan">Dự án</a>
                 <a href="#he-sinh-thai" onclick="closeMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-nmq-bg2 hover:text-nmq-cyan">Hệ sinh thái</a>
-                <button type="button" onclick="focusContactSidebar(); closeMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-nmq-bg2 hover:text-nmq-cyan">Liên hệ</button>
+                <button type="button" onclick="focusContactSidebar(); closeMobileMenu();" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-nmq-bg2 hover:text-nmq-cyan cursor-pointer">Liên hệ</button>
+                <button type="button" id="mobileViewModeBtn" onclick="toggleViewMode(); closeMobileMenu();"
+                    class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-nmq-cyan bg-nmq-cyan/10 hover:bg-nmq-cyan/20 flex items-center gap-2 cursor-pointer">
+                    <span id="mobileViewModeText">Chuyển sang giao diện Máy tính</span>
+                </button>
             </div>
         </header>
 
@@ -550,7 +717,7 @@
             <section id="trang-chu" class="full-bleed-wrap pt-10 pb-10 sm:pt-12 sm:pb-12 lg:pt-14 lg:pb-14">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-center">
 
-                    <!-- Phía trái Hero: Badge -> Tiêu đề -> Mô tả -> 2 Nút -> 3 Thẻ thống kê -->
+                    <!-- Phía trái Hero: Badge -> Tiêu đề -> Mô tả -> 3 Thẻ thống kê -->
                     <div class="lg:col-span-7 xl:col-span-8 space-y-6 text-center lg:text-left">
                         <!-- Badge pill phát sáng -->
                         <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-panel border-nmq-cyan/40 shadow-cyan-glow">
@@ -576,26 +743,7 @@
                             </p>
                         </div>
 
-                        <!-- 2 Nút hành động công khai -->
-                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
-                            <a href="#du-an"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl font-bold text-sm sm:text-base text-nmq-bg0 btn-gradient-nmq hover:brightness-110 active:scale-[0.98] transition-all shadow-dual-glow">
-                                <span>Khám phá dự án</span>
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                                </svg>
-                            </a>
-
-                            <button type="button" onclick="focusContactSidebar()"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-sm sm:text-base text-slate-100 glass-panel border-slate-600/60 hover:border-nmq-cyan/60 hover:text-nmq-cyan active:scale-[0.98] transition-all cursor-pointer">
-                                <svg class="w-4 h-4 text-nmq-cyan" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                </svg>
-                                <span>Liên hệ hợp tác</span>
-                            </button>
-                        </div>
-
-                        <!-- 3 Thẻ thống kê xếp hàng ngang ngay dưới 2 nút -->
+                        <!-- 3 Thẻ thống kê xếp hàng ngang -->
                         <div class="grid grid-cols-3 gap-3.5 sm:gap-4 max-w-xl mx-auto lg:mx-0 pt-2">
                             <div class="glass-panel rounded-2xl px-4 py-3.5 text-left border-t-2 border-t-nmq-cyan/85">
                                 <div id="heroProjectStat" class="font-mono font-bold text-2xl sm:text-3xl text-nmq-cyan">10+</div>
@@ -674,7 +822,7 @@
                         <!-- 1. TRUNG TÂM DỰ ÁN (#du-an) -->
                         <section id="du-an" class="space-y-6">
                             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                                <div class="space-y-1.5">
+                                <div class="space-y-1.5 w-full min-w-0">
                                     <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-[0.16em] text-nmq-cyan">
                                         <span class="w-6 h-[2px] bg-nmq-cyan"></span>
                                         <span>Trung Tâm Dự Án</span>
@@ -687,7 +835,7 @@
                                             10 dự án
                                         </span>
                                     </div>
-                                    <p class="prose-justify text-nmq-muted text-sm sm:text-base max-w-3xl">
+                                    <p class="project-subtitle-oneline text-nmq-muted">
                                         Tập hợp các ứng dụng Web, AI Giáo dục, hệ thống Giải đấu Real-time, Phần cứng IoT RF và công cụ tiện ích đã triển khai.
                                     </p>
                                 </div>
@@ -952,7 +1100,7 @@
             <!-- =====================================================
                  CHÂN TRANG GỌN ĐẸP (FULL-WIDTH)
             ====================================================== -->
-            <footer class="full-bleed-wrap pb-8 pt-2">
+            <footer class="full-bleed-wrap pb-16 sm:pb-14 pt-2">
                 <div class="relative mb-6">
                     <div class="circuit-divider opacity-75"></div>
                     <div class="absolute left-1/4 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-nmq-cyan shadow-cyan-glow ring-4 ring-nmq-bg0"></div>
@@ -972,6 +1120,39 @@
                 </div>
             </footer>
         </div>
+
+        <!-- =========================================================
+             BỘ ĐẾM LƯỢT TRUY CẬP GÓC PHẢI BÊN DƯỚI (REST API - 0 KẾT NỐI)
+        ========================================================== -->
+        <button type="button" id="visitorCounterBadge" onclick="toggleVisitorPopover(event)"
+            aria-label="Thống kê lượt truy cập"
+            title="Tổng lượt truy cập trang"
+            class="rounded-full px-3.5 py-2 flex items-center gap-2.5 text-left cursor-pointer select-none">
+            <span class="relative flex h-2 w-2 shrink-0">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-nmq-cyan opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-nmq-cyan"></span>
+            </span>
+            <svg class="w-4 h-4 text-nmq-cyan shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <div class="flex items-baseline gap-1.5 leading-none">
+                <span class="text-[11px] font-medium text-nmq-muted">Lượt truy cập</span>
+                <span id="visitorTotalCount" class="font-mono font-bold text-xs sm:text-[13px] text-white">--</span>
+            </div>
+
+            <!-- Popover chi tiết khi rê chuột hoặc chạm -->
+            <div class="visitor-detail-popover text-[11px] space-y-1">
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-nmq-muted">Tổng lượt truy cập:</span>
+                    <span id="visitorPopoverTotal" class="font-mono font-bold text-nmq-cyan">--</span>
+                </div>
+                <div class="flex items-center justify-between gap-4">
+                    <span class="text-nmq-muted">Hôm nay:</span>
+                    <span id="visitorPopoverToday" class="font-mono font-bold text-nmq-amber">--</span>
+                </div>
+            </div>
+        </button>
     </div><!-- /#publicSiteView -->
 
     <!-- =========================================================
@@ -1552,9 +1733,9 @@
                                 </div>
 
                                 <div class="rounded-2xl bg-nmq-bg2/70 border border-nmq-cyan/25 p-4 space-y-1.5">
-                                    <div class="text-xs font-bold text-nmq-cyan">Trạng thái cấu hình mặc định:</div>
+                                    <div class="text-xs font-bold text-nmq-cyan">Tối ưu 0 kết nối cho khách truy cập:</div>
                                     <p class="prose-justify text-xs text-nmq-muted leading-relaxed">
-                                        Dự án <code class="text-nmq-amber">bangdiem2-36e35</code> đã được nhúng sẵn vào <code class="text-white">DEFAULT_FIREBASE_CONFIG</code> để tự động kết nối ngay khi mở trang.
+                                        Khách xem trang công khai tự động đọc dữ liệu qua <code class="text-nmq-cyan">Firebase REST API (.json)</code> nên <strong class="text-emerald-300">không tốn kết nối trực tuyến</strong>. Chỉ Quản trị viên đang đăng nhập tại <code class="text-nmq-amber">#admin</code> mới mở kết nối trực tuyến tới <code class="text-white">bangdiem2-36e35</code>.
                                     </p>
                                 </div>
                             </div>
@@ -1630,7 +1811,19 @@
   "rules": {
     "nmq_tram_ky_thuat": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null",
+      "stats": {
+        "total": {
+          ".write": true,
+          ".validate": "newData.isNumber() && (auth != null || (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1))"
+        },
+        "daily": {
+          "$date": {
+            ".write": true,
+            ".validate": "newData.isNumber() && (auth != null || (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1))"
+          }
+        }
+      }
     }
   }
 }</pre>
@@ -1676,7 +1869,7 @@
     <!-- =========================================================
          THÔNG BÁO TOAST (KHÔNG DÙNG ALERT MẶC ĐỊNH)
     ========================================================== -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+    <div id="toastContainer" class="fixed bottom-20 right-4 sm:right-5 z-[90] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
     <!-- =========================================================
          MÃ JAVASCRIPT CHÍNH
@@ -1712,7 +1905,10 @@
         const STORAGE_CONTACT_KEY = 'nmq_station_contact_v4';
         const STORAGE_FIREBASE_KEY = 'nmq_station_firebase_v4';
         const STORAGE_ADMIN_HASH_KEY = 'nmq_station_admin_hash_v4';
+        const STORAGE_VIEW_MODE_KEY = 'nmq_station_view_mode_v4';
+        const STORAGE_VISIT_STATS_KEY = 'nmq_station_visit_stats_v4';
         const SESSION_ADMIN_AUTH_KEY = 'nmq_station_admin_session_v4';
+        const SESSION_VISIT_COUNTED_KEY = 'nmq_station_visit_counted_v4';
 
         const CATEGORIES = [
             'Tất cả',
@@ -1894,6 +2090,8 @@
         let searchQuery = '';
         let currentDetailId = null;
         let pendingConfirmCallback = null;
+        let currentViewMode = 'desktop';
+        let visitStats = { total: 0, todayDate: '', today: 0 };
 
         // Trạng thái Firebase & Quản trị
         let fbApp = null;
@@ -1906,6 +2104,98 @@
         let activeFirebasePath = FIREBASE_ROOT_PATH;
         let isApplyingRemoteUpdate = false;
         let isAdminAuthenticated = false;
+
+        /* =========================================================
+           2B. CHUYỂN ĐỔI GIAO DIỆN MÁY TÍNH / ĐIỆN THOẠI
+        ========================================================== */
+        function isMobileViewActive() {
+            if (document.body.classList.contains('view-mobile')) return true;
+            if (document.body.classList.contains('view-desktop')) return false;
+            return window.innerWidth < 1080;
+        }
+
+        function updateViewportMeta(mode) {
+            let meta = document.querySelector('meta[name="viewport"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.name = 'viewport';
+                document.head.appendChild(meta);
+            }
+            if (mode === 'desktop') {
+                meta.setAttribute('content', 'width=1280');
+            } else {
+                meta.setAttribute('content', 'width=device-width, initial-scale=1.0');
+            }
+        }
+
+        function renderViewModeButton() {
+            const iconEl = document.getElementById('viewModeIcon');
+            const labelEl = document.getElementById('viewModeLabel');
+            const mobileTextEl = document.getElementById('mobileViewModeText');
+            const btnEl = document.getElementById('viewModeToggleBtn');
+
+            const phoneSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-linecap="round"/></svg>`;
+            const desktopSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path stroke-linecap="round" d="M8 20h8M12 16.5V20"/></svg>`;
+
+            if (currentViewMode === 'mobile') {
+                if (iconEl) iconEl.innerHTML = desktopSvg;
+                if (labelEl) labelEl.textContent = 'Máy tính';
+                if (mobileTextEl) mobileTextEl.textContent = 'Chuyển sang giao diện Máy tính';
+                if (btnEl) btnEl.title = 'Đang ở giao diện Điện thoại — Bấm để chuyển sang Máy tính';
+            } else {
+                if (iconEl) iconEl.innerHTML = phoneSvg;
+                if (labelEl) labelEl.textContent = 'Điện thoại';
+                if (mobileTextEl) mobileTextEl.textContent = 'Chuyển sang giao diện Điện thoại';
+                if (btnEl) btnEl.title = 'Đang ở giao diện Máy tính — Bấm để chuyển sang Điện thoại';
+            }
+        }
+
+        function applyViewMode(mode, notify = false) {
+            currentViewMode = mode === 'mobile' ? 'mobile' : 'desktop';
+            document.body.classList.toggle('view-mobile', currentViewMode === 'mobile');
+            document.body.classList.toggle('view-desktop', currentViewMode === 'desktop');
+
+            updateViewportMeta(currentViewMode);
+            renderViewModeButton();
+            closeMobileMenu();
+
+            try {
+                localStorage.setItem(STORAGE_VIEW_MODE_KEY, currentViewMode);
+            } catch (e) {}
+
+            triggerHangingUpdate();
+            updateScrollDocking();
+            window.dispatchEvent(new Event('resize'));
+
+            if (notify) {
+                showToast(
+                    currentViewMode === 'mobile'
+                        ? 'Đã chuyển sang giao diện Điện thoại.'
+                        : 'Đã chuyển sang giao diện Máy tính.',
+                    'info'
+                );
+            }
+        }
+
+        function toggleViewMode() {
+            applyViewMode(currentViewMode === 'mobile' ? 'desktop' : 'mobile', true);
+        }
+
+        function initViewMode() {
+            let saved = null;
+            try {
+                saved = localStorage.getItem(STORAGE_VIEW_MODE_KEY);
+            } catch (e) {}
+
+            if (saved === 'mobile' || saved === 'desktop') {
+                applyViewMode(saved, false);
+            } else {
+                const autoMode = window.innerWidth < 1080 ? 'mobile' : 'desktop';
+                currentViewMode = autoMode;
+                document.body.classList.remove('view-mobile', 'view-desktop');
+                renderViewModeButton();
+            }
+        }
 
         /* =========================================================
            3. LOGO SVG SẮC NÉT MÔ PHỎNG LOGO NMQ – TRẠM KỸ THUẬT
@@ -2155,7 +2445,7 @@
             const card = document.getElementById('contactSidebarCard');
             const publicView = document.getElementById('publicSiteView');
             if (!aside || !card || (publicView && publicView.classList.contains('hidden'))) return 0;
-            if (window.innerWidth < 1080) return 0;
+            if (isMobileViewActive()) return 0;
 
             const asideRect = aside.getBoundingClientRect();
             const topGap = 94;
@@ -2167,7 +2457,7 @@
         function stepHangingCard(now) {
             const card = document.getElementById('contactSidebarCard');
             const publicView = document.getElementById('publicSiteView');
-            if (!card || window.innerWidth < 1080 || (publicView && publicView.classList.contains('hidden'))) {
+            if (!card || isMobileViewActive() || (publicView && publicView.classList.contains('hidden'))) {
                 if (card) card.style.transform = '';
                 hangingCurrentY = 0;
                 hangingVelY = 0;
@@ -2204,7 +2494,7 @@
 
         function triggerHangingUpdate() {
             const card = document.getElementById('contactSidebarCard');
-            if (window.innerWidth < 1080) {
+            if (isMobileViewActive()) {
                 if (card) card.style.transform = '';
                 hangingCurrentY = 0;
                 hangingVelY = 0;
@@ -2231,7 +2521,7 @@
             const card = document.getElementById('contactSidebarCard');
             setActiveNavLink('lien-he');
 
-            if (window.innerWidth < 1080 && sidebar) {
+            if (isMobileViewActive() && sidebar) {
                 sidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
             if (card) {
@@ -2280,6 +2570,21 @@
             } catch (e) {
                 contactInfo = { ...DEFAULT_CONTACT };
             }
+
+            try {
+                const rawVisits = localStorage.getItem(STORAGE_VISIT_STATS_KEY);
+                if (rawVisits) {
+                    const parsedVisits = JSON.parse(rawVisits);
+                    const todayKey = getTodayDateKey();
+                    visitStats = {
+                        total: Math.max(0, Number(parsedVisits.total) || 0),
+                        todayDate: todayKey,
+                        today: parsedVisits.todayDate === todayKey ? Math.max(0, Number(parsedVisits.today) || 0) : 0
+                    };
+                }
+            } catch (e) {
+                visitStats = { total: 0, todayDate: getTodayDateKey(), today: 0 };
+            }
         }
 
         function saveLocalState() {
@@ -2299,7 +2604,8 @@
         function persistAllData() {
             saveLocalState();
             if (fbState === 'connected' && fbDataRef && !isApplyingRemoteUpdate) {
-                fbDataRef.set({
+                // Dùng update() thay vì set() để giữ nguyên node stats (đếm lượt truy cập)
+                fbDataRef.update({
                     projects: projects,
                     logo: customLogoData || '',
                     contact: contactInfo,
@@ -2382,20 +2688,257 @@
             }
         }
 
+        function getTodayDateKey() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function saveLocalVisitStats() {
+            try {
+                localStorage.setItem(STORAGE_VISIT_STATS_KEY, JSON.stringify(visitStats));
+            } catch (e) {}
+        }
+
+        function renderVisitorCounter() {
+            const totalText = visitStats.total > 0 ? visitStats.total.toLocaleString('vi-VN') : '1';
+            const todayText = visitStats.today > 0 ? visitStats.today.toLocaleString('vi-VN') : '1';
+
+            const badge = document.getElementById('visitorCounterBadge');
+            const totalEl = document.getElementById('visitorTotalCount');
+            const popTotalEl = document.getElementById('visitorPopoverTotal');
+            const popTodayEl = document.getElementById('visitorPopoverToday');
+
+            if (totalEl) totalEl.textContent = totalText;
+            if (popTotalEl) popTotalEl.textContent = totalText;
+            if (popTodayEl) popTodayEl.textContent = todayText;
+            if (badge) badge.title = `Tổng lượt truy cập: ${totalText} • Hôm nay: ${todayText}`;
+        }
+
+        function toggleVisitorPopover(event) {
+            if (event) event.stopPropagation();
+            const badge = document.getElementById('visitorCounterBadge');
+            if (badge) badge.classList.toggle('is-open');
+        }
+
+        function updateVisitStatsFromRemote(statsObj) {
+            if (!statsObj || typeof statsObj !== 'object') return;
+            const todayKey = getTodayDateKey();
+            const remoteTotal = Number(statsObj.total);
+            const remoteToday = statsObj.daily && typeof statsObj.daily === 'object'
+                ? Number(statsObj.daily[todayKey])
+                : NaN;
+
+            if (Number.isFinite(remoteTotal) && remoteTotal >= 0) {
+                visitStats.total = remoteTotal;
+            }
+            visitStats.todayDate = todayKey;
+            if (Number.isFinite(remoteToday) && remoteToday >= 0) {
+                visitStats.today = remoteToday;
+            }
+            saveLocalVisitStats();
+            renderVisitorCounter();
+        }
+
+        // Tăng lượt truy cập bằng Firebase REST API (atomic server increment, 0 kết nối WebSocket)
+        async function trackPublicVisitViaREST(config, path) {
+            if (isAdminRoute()) return;
+            const todayKey = getTodayDateKey();
+
+            let alreadyCounted = false;
+            try {
+                alreadyCounted = sessionStorage.getItem(SESSION_VISIT_COUNTED_KEY) === todayKey;
+            } catch (e) {}
+
+            if (alreadyCounted) {
+                renderVisitorCounter();
+                return;
+            }
+
+            const base = config && config.databaseURL ? String(config.databaseURL).replace(/\/+$/, '') : '';
+            const cleanPath = String(path || FIREBASE_ROOT_PATH).replace(/^\/+|\/+$/g, '') || FIREBASE_ROOT_PATH;
+
+            if (!base) {
+                visitStats.total = Math.max(0, visitStats.total) + 1;
+                visitStats.today = (visitStats.todayDate === todayKey ? visitStats.today : 0) + 1;
+                visitStats.todayDate = todayKey;
+                saveLocalVisitStats();
+                try { sessionStorage.setItem(SESSION_VISIT_COUNTED_KEY, todayKey); } catch (e) {}
+                renderVisitorCounter();
+                return;
+            }
+
+            const statsUrl = `${base}/${cleanPath}/stats.json`;
+            try {
+                const payload = {
+                    total: { '.sv': { increment: 1 } },
+                    [`daily/${todayKey}`]: { '.sv': { increment: 1 } }
+                };
+                const res = await fetch(statsUrl, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const result = await res.json();
+                if (result && typeof result === 'object') {
+                    const newTotal = Number(result.total);
+                    const newToday = Number(result[`daily/${todayKey}`]);
+                    if (Number.isFinite(newTotal) && newTotal >= 0) visitStats.total = newTotal;
+                    if (Number.isFinite(newToday) && newToday >= 0) visitStats.today = newToday;
+                    visitStats.todayDate = todayKey;
+                    saveLocalVisitStats();
+                    try { sessionStorage.setItem(SESSION_VISIT_COUNTED_KEY, todayKey); } catch (e) {}
+                    renderVisitorCounter();
+                }
+            } catch (err) {
+                console.warn('Không thể ghi tăng lượt truy cập lên Firebase (kiểm tra Rules cho node stats):', err);
+                // Fallback giữ hiển thị mượt mà nếu đang offline hoặc chưa mở Rules cho stats
+                if (visitStats.total <= 0) {
+                    visitStats.total = 1;
+                    visitStats.today = 1;
+                    visitStats.todayDate = todayKey;
+                    saveLocalVisitStats();
+                }
+                renderVisitorCounter();
+            }
+        }
+
+        function applyRemoteDataPayload(data) {
+            if (!data || typeof data !== 'object') return;
+            isApplyingRemoteUpdate = true;
+            try {
+                if (Array.isArray(data.projects) && data.projects.length > 0) projects = data.projects;
+                if (typeof data.logo === 'string') customLogoData = data.logo.trim() ? data.logo : null;
+                if (data.contact && typeof data.contact === 'object') {
+                    contactInfo = { ...DEFAULT_CONTACT, ...data.contact };
+                    contactInfo.areaNote = sanitizeAreaNote(contactInfo.areaNote);
+                }
+                if (data.stats && typeof data.stats === 'object') {
+                    updateVisitStatsFromRemote(data.stats);
+                }
+                saveLocalState();
+                renderAllLogos();
+                renderContactSidebar();
+                renderProjects();
+                renderAdminProjectList();
+            } finally {
+                isApplyingRemoteUpdate = false;
+            }
+        }
+
+        function buildFirebaseRestUrl(config, path) {
+            if (!config || !config.databaseURL) return null;
+            const base = String(config.databaseURL).replace(/\/+$/, '');
+            const cleanPath = String(path || FIREBASE_ROOT_PATH).replace(/^\/+|\/+$/g, '') || FIREBASE_ROOT_PATH;
+            return `${base}/${cleanPath}.json`;
+        }
+
+        // Khách công khai tải dữ liệu qua REST API (.json) -> 0 kết nối đồng thời tới Firebase RTDB
+        async function fetchPublicDataFromFirebaseREST(config, path) {
+            const url = buildFirebaseRestUrl(config, path);
+            if (!url) return false;
+            try {
+                const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (data && typeof data === 'object') {
+                    applyRemoteDataPayload(data);
+                }
+                return true;
+            } catch (err) {
+                console.warn('Không thể tải dữ liệu REST từ Firebase, giữ dữ liệu cục bộ:', err);
+                return false;
+            }
+        }
+
+        function isSameFirebaseConfig(a, b) {
+            return Boolean(a && b && a.databaseURL === b.databaseURL && a.apiKey === b.apiKey && a.projectId === b.projectId);
+        }
+
+        // Khởi tạo Firebase Auth khi đăng nhập tại #admin (chưa mở kết nối Realtime Database)
+        function ensureFirebaseAuthReady(config) {
+            if (typeof firebase === 'undefined' || !config || !config.apiKey) return null;
+            try {
+                if (fbApp && isSameFirebaseConfig(activeFirebaseConfig, config)) {
+                    if (!fbAuth && typeof fbApp.auth === 'function') fbAuth = fbApp.auth();
+                    return fbAuth;
+                }
+                teardownFirebaseConnection();
+                activeFirebaseConfig = { ...config };
+                fbApp = firebase.initializeApp(config, 'nmqStation_' + Date.now());
+                fbAuth = typeof fbApp.auth === 'function' ? fbApp.auth() : null;
+                if (fbAuth) {
+                    fbAuth.onAuthStateChanged((user) => {
+                        if (user && isAdminRoute() && !isAdminAuthenticated) {
+                            grantAdminSession();
+                        }
+                    });
+                }
+                return fbAuth;
+            } catch (err) {
+                console.error('Lỗi khởi tạo Firebase Auth:', err);
+                return null;
+            }
+        }
+
+        // Ngắt kết nối WebSocket Realtime Database khi rời trang Quản trị để không giữ kết nối thừa
+        function pauseFirebaseRealtimeForPublic() {
+            try {
+                if (fbDataRef) { fbDataRef.off(); fbDataRef = null; }
+                if (fbConnectedRef) { fbConnectedRef.off(); fbConnectedRef = null; }
+                if (fbDb) {
+                    fbDb.goOffline();
+                }
+            } catch (e) {}
+            if (!isAdminAuthenticated) {
+                teardownFirebaseConnection();
+            }
+            updateFirebaseStatusUI('local');
+        }
+
         function teardownFirebaseConnection() {
             try {
                 if (fbDataRef) { fbDataRef.off(); fbDataRef = null; }
                 if (fbConnectedRef) { fbConnectedRef.off(); fbConnectedRef = null; }
+                if (fbDb) {
+                    try { fbDb.goOffline(); } catch (e) {}
+                    fbDb = null;
+                }
+                fbAuth = null;
                 if (fbApp) {
                     const old = fbApp;
                     fbApp = null;
-                    fbDb = null;
                     old.delete().catch(() => {});
                 }
             } catch (e) {}
         }
 
+        // Chỉ mở kết nối trực tuyến Realtime Database khi Quản trị viên đang ở trong #admin
+        function ensureAdminFirebaseLive(notifyUser = false) {
+            if (!isAdminAuthenticated || !isAdminRoute()) {
+                pauseFirebaseRealtimeForPublic();
+                return;
+            }
+            const savedFb = getSavedFirebaseSettings();
+            if (savedFb && savedFb.config && savedFb.config.databaseURL && savedFb.config.apiKey) {
+                if ((fbState === 'connected' || fbState === 'connecting') && fbDataRef && isSameFirebaseConfig(activeFirebaseConfig, savedFb.config) && activeFirebasePath === savedFb.path) {
+                    return;
+                }
+                connectToFirebase(savedFb.config, savedFb.path, notifyUser);
+            } else {
+                updateFirebaseStatusUI('local');
+            }
+        }
+
         function connectToFirebase(config, path, notifyUser = false) {
+            // Bảo vệ tuyệt đối: không bao giờ mở kết nối RTDB trực tuyến cho khách ở trang công khai
+            if (!isAdminAuthenticated || !isAdminRoute()) {
+                pauseFirebaseRealtimeForPublic();
+                return;
+            }
             if (typeof firebase === 'undefined') {
                 updateFirebaseStatusUI('error');
                 if (notifyUser) showToast('Không thể tải Firebase SDK. Kiểm tra lại kết nối mạng.', 'error');
@@ -2407,27 +2950,40 @@
                 return;
             }
 
-            teardownFirebaseConnection();
-            updateFirebaseStatusUI('connecting');
-
             const cleanPath = (path || FIREBASE_ROOT_PATH).replace(/^\/+|\/+$/g, '') || FIREBASE_ROOT_PATH;
-            activeFirebaseConfig = config;
+            const reuseApp = Boolean(fbApp && isSameFirebaseConfig(activeFirebaseConfig, config));
+
+            if (reuseApp) {
+                try {
+                    if (fbDataRef) { fbDataRef.off(); fbDataRef = null; }
+                    if (fbConnectedRef) { fbConnectedRef.off(); fbConnectedRef = null; }
+                } catch (e) {}
+            } else {
+                teardownFirebaseConnection();
+            }
+
+            updateFirebaseStatusUI('connecting');
+            activeFirebaseConfig = { ...config };
             activeFirebasePath = cleanPath;
 
             try {
-                fbApp = firebase.initializeApp(config, 'nmqStation_' + Date.now());
-                fbDb = fbApp.database();
-                fbAuth = typeof fbApp.auth === 'function' ? fbApp.auth() : null;
-                if (fbAuth) {
-                    fbAuth.onAuthStateChanged((user) => {
-                        if (user && window.location.hash === '#admin' && !isAdminAuthenticated) {
-                            grantAdminSession();
-                        }
-                    });
+                if (!fbApp) {
+                    fbApp = firebase.initializeApp(config, 'nmqStation_' + Date.now());
+                    fbAuth = typeof fbApp.auth === 'function' ? fbApp.auth() : null;
+                    if (fbAuth) {
+                        fbAuth.onAuthStateChanged((user) => {
+                            if (user && isAdminRoute() && !isAdminAuthenticated) {
+                                grantAdminSession();
+                            }
+                        });
+                    }
                 }
+                fbDb = fbApp.database();
+                fbDb.goOnline();
 
                 fbConnectedRef = fbDb.ref('.info/connected');
                 fbConnectedRef.on('value', (snap) => {
+                    if (!isAdminAuthenticated || !isAdminRoute()) return;
                     if (snap.val() === true) {
                         updateFirebaseStatusUI('connected');
                         if (notifyUser) {
@@ -2443,23 +2999,7 @@
                 fbDataRef.on('value', (snapshot) => {
                     const data = snapshot.val();
                     if (!data) return;
-
-                    isApplyingRemoteUpdate = true;
-                    try {
-                        if (Array.isArray(data.projects) && data.projects.length > 0) projects = data.projects;
-                        if (typeof data.logo === 'string') customLogoData = data.logo.trim() ? data.logo : null;
-                        if (data.contact && typeof data.contact === 'object') {
-                            contactInfo = { ...DEFAULT_CONTACT, ...data.contact };
-                            contactInfo.areaNote = sanitizeAreaNote(contactInfo.areaNote);
-                        }
-                        saveLocalState();
-                        renderAllLogos();
-                        renderContactSidebar();
-                        renderProjects();
-                        renderAdminProjectList();
-                    } finally {
-                        isApplyingRemoteUpdate = false;
-                    }
+                    applyRemoteDataPayload(data);
                 }, (error) => {
                     console.error('Lỗi đọc Firebase:', error);
                     updateFirebaseStatusUI('error');
@@ -2563,7 +3103,7 @@
                 showToast('Hãy kết nối Firebase thành công trước khi đẩy dữ liệu lên.', 'error');
                 return;
             }
-            fbDataRef.set({
+            fbDataRef.update({
                 projects: projects,
                 logo: customLogoData || '',
                 contact: contactInfo,
@@ -2585,23 +3125,8 @@
                         showToast('Node Firebase hiện đang trống. Bấm "Đẩy dữ liệu lên Firebase" để khởi tạo.', 'info');
                         return;
                     }
-                    isApplyingRemoteUpdate = true;
-                    try {
-                        if (Array.isArray(data.projects) && data.projects.length > 0) projects = data.projects;
-                        if (typeof data.logo === 'string') customLogoData = data.logo.trim() ? data.logo : null;
-                        if (data.contact && typeof data.contact === 'object') {
-                            contactInfo = { ...DEFAULT_CONTACT, ...data.contact };
-                            contactInfo.areaNote = sanitizeAreaNote(contactInfo.areaNote);
-                        }
-                        saveLocalState();
-                        renderAllLogos();
-                        renderContactSidebar();
-                        renderProjects();
-                        renderAdminProjectList();
-                        showToast('Đã tải dữ liệu mới nhất từ Firebase thành công!', 'success');
-                    } finally {
-                        isApplyingRemoteUpdate = false;
-                    }
+                    applyRemoteDataPayload(data);
+                    showToast('Đã tải dữ liệu mới nhất từ Firebase thành công!', 'success');
                 })
                 .catch(err => showToast('Lỗi tải dữ liệu từ Firebase: ' + err.message, 'error'));
         }
@@ -3011,7 +3536,13 @@ const FIREBASE_ROOT_PATH = "${path}";`;
             isAdminAuthenticated = false;
             try { sessionStorage.removeItem(SESSION_ADMIN_AUTH_KEY); } catch (e) {}
             if (fbAuth && fbAuth.currentUser) {
-                fbAuth.signOut().catch(() => {});
+                fbAuth.signOut().catch(() => {}).finally(() => {
+                    teardownFirebaseConnection();
+                    updateFirebaseStatusUI('local');
+                });
+            } else {
+                teardownFirebaseConnection();
+                updateFirebaseStatusUI('local');
             }
             showToast('Đã đăng xuất khỏi Trang Quản Trị.', 'info');
             navigateToPublic();
@@ -3032,7 +3563,9 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                     loginScreen.classList.add('hidden');
                     dashboardScreen.classList.remove('hidden');
                     prepareAdminDashboard();
+                    ensureAdminFirebaseLive(false);
                 } else {
+                    pauseFirebaseRealtimeForPublic();
                     loginScreen.classList.remove('hidden');
                     dashboardScreen.classList.add('hidden');
                     const hint = document.getElementById('defaultPassHint');
@@ -3043,6 +3576,8 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                     }, 80);
                 }
             } else {
+                // Khách xem trang công khai: luôn tắt kết nối trực tuyến Firebase RTDB (0 kết nối đồng thời)
+                pauseFirebaseRealtimeForPublic();
                 adminView.classList.add('hidden');
                 publicView.classList.remove('hidden');
                 renderProjects();
@@ -3572,11 +4107,20 @@ const FIREBASE_ROOT_PATH = "${path}";`;
             renderAllLogos();
             renderContactSidebar();
             renderProjects();
+            renderVisitorCounter();
             initPCBCanvas();
+            initViewMode();
 
             // Lắng nghe chuyển trang giữa Trang Công Khai và Trang Quản Trị (#admin)
             window.addEventListener('hashchange', renderRouteView);
             renderRouteView();
+
+            // Giải phóng kết nối Firebase ngay khi Admin đóng tab trình duyệt
+            window.addEventListener('beforeunload', () => {
+                if (fbDb) {
+                    try { fbDb.goOffline(); } catch (e) {}
+                }
+            });
 
             // Lắng nghe cuộn trang & thay đổi kích thước màn hình cho Logo xoay và Cột Liên Hệ dạng tờ treo
             window.addEventListener('scroll', onPageScroll, { passive: true });
@@ -3584,13 +4128,28 @@ const FIREBASE_ROOT_PATH = "${path}";`;
             updateScrollDocking();
             triggerHangingUpdate();
 
-            // Tự động kết nối Firebase nếu đã có cấu hình
-            const savedFb = getSavedFirebaseSettings();
-            if (savedFb && savedFb.config && savedFb.config.databaseURL && savedFb.config.apiKey) {
-                connectToFirebase(savedFb.config, savedFb.path, false);
-            } else {
+            // Trang công khai tải dữ liệu mới nhất & cộng lượt truy cập qua Firebase REST API (0 kết nối trực tuyến)
+            // Chỉ khi Admin đã đăng nhập tại #admin mới kết nối trực tuyến Realtime Database
+            if (!(isAdminRoute() && isAdminAuthenticated)) {
+                const savedFb = getSavedFirebaseSettings();
+                (async () => {
+                    if (savedFb && savedFb.config && savedFb.config.databaseURL) {
+                        await fetchPublicDataFromFirebaseREST(savedFb.config, savedFb.path);
+                        await trackPublicVisitViaREST(savedFb.config, savedFb.path);
+                    } else {
+                        await trackPublicVisitViaREST(null, FIREBASE_ROOT_PATH);
+                    }
+                })();
                 updateFirebaseStatusUI('local');
             }
+
+            // Đóng popover lượt truy cập khi bấm ra ngoài
+            document.addEventListener('click', (e) => {
+                const badge = document.getElementById('visitorCounterBadge');
+                if (badge && !badge.contains(e.target)) {
+                    badge.classList.remove('is-open');
+                }
+            });
 
             // Form đăng nhập bằng Mật khẩu Quản trị
             document.getElementById('adminPasswordLoginForm').addEventListener('submit', (e) => {
@@ -3605,16 +4164,18 @@ const FIREBASE_ROOT_PATH = "${path}";`;
                 }
             });
 
-            // Form đăng nhập bằng Firebase Email / Password
+            // Form đăng nhập bằng Firebase Email / Password (chỉ khởi tạo Firebase Auth khi bấm đăng nhập)
             document.getElementById('adminFirebaseLoginForm').addEventListener('submit', (e) => {
                 e.preventDefault();
-                if (!fbAuth) {
-                    showToast('Chưa kết nối Firebase. Hãy đăng nhập bằng Mật khẩu Quản trị để cấu hình Firebase trước.', 'error');
+                const savedFb = getSavedFirebaseSettings();
+                const authInstance = ensureFirebaseAuthReady(savedFb && savedFb.config);
+                if (!authInstance) {
+                    showToast('Chưa có cấu hình Firebase hợp lệ. Hãy đăng nhập bằng Mật khẩu Quản trị để cấu hình Firebase trước.', 'error');
                     return;
                 }
                 const email = document.getElementById('fbLoginEmail').value.trim();
                 const pass = document.getElementById('fbLoginPassword').value;
-                fbAuth.signInWithEmailAndPassword(email, pass)
+                authInstance.signInWithEmailAndPassword(email, pass)
                     .then(() => {
                         document.getElementById('fbLoginPassword').value = '';
                         grantAdminSession();
